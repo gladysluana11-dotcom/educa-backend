@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ApoderadoApiController;
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\CatalogoApiController;
 use App\Http\Controllers\Api\ComunicadoApiController;
+use App\Http\Controllers\Api\ConfiguracionApiController;
 use App\Http\Controllers\Api\DashboardApiController;
 use App\Http\Controllers\Api\DocenteApiController;
 use App\Http\Controllers\Api\MatriculaApiController;
@@ -36,6 +37,29 @@ Route::prefix('v1')->group(function () {
         Route::get('/me', [AuthApiController::class, 'me']);
         Route::get('/comunicados', [ComunicadoApiController::class, 'index']);
         Route::get('/catalogos', [CatalogoApiController::class, 'index']);
+
+        // Configuración académica e institucional
+        Route::middleware('permiso:configuracion.gestionar')->prefix('configuracion')->controller(ConfiguracionApiController::class)->group(function () {
+            Route::get('/colegio', 'colegio');
+            Route::put('/colegio', 'actualizarColegio');
+            Route::get('/anios', 'anios');
+            Route::post('/anios', 'guardarAnio');
+            Route::post('/anios/{anio}/activar', 'activarAnio');
+            Route::post('/anios/{anio}/cerrar', 'cerrarAnio');
+            Route::get('/estructura', 'estructura');
+            Route::post('/grados', 'guardarGrado');
+            Route::post('/secciones', 'guardarSeccion');
+            Route::put('/secciones/{seccion}', 'actualizarSeccion');
+            Route::get('/cursos', 'cursos');
+            Route::post('/cursos', 'guardarCurso');
+            Route::delete('/cursos/{curso}', 'eliminarCurso');
+            Route::get('/asignaciones', 'asignaciones');
+            Route::post('/asignaciones', 'guardarAsignacion');
+            Route::delete('/asignaciones/{asignacion}', 'eliminarAsignacion');
+            Route::get('/docentes', 'docentes');
+            Route::post('/docentes', 'guardarDocente');
+            Route::put('/docentes/{docente}', 'actualizarDocente');
+        });
 
         // Portal del apoderado (M12)
         Route::middleware('rol:Apoderado')->prefix('apoderado')->group(function () {

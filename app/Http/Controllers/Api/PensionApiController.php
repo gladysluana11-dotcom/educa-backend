@@ -52,7 +52,8 @@ class PensionApiController extends Controller
         return $this->ok(Tarifa::with('nivel', 'concepto')->where('anio_escolar_id', $anioId ?? 0)->orderBy('nivel_id')->get()
             ->map(fn ($t) => [
                 'id' => $t->id, 'nivel' => $t->nivel->nombre, 'concepto' => $t->concepto->nombre, 'monto' => (float) $t->monto,
-                'numero_cuotas' => $t->numero_cuotas, 'mes_inicio' => $t->mes_inicio, 'dia_vencimiento' => $t->dia_vencimiento,
+                'mes_inicio' => $t->mes_inicio, 'numero_cuotas' => $t->numero_cuotas,
+                'dia_vencimiento' => $t->dia_vencimiento,
             ])->values());
     }
 
