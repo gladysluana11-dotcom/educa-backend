@@ -64,6 +64,13 @@ Route::prefix('v1')->group(function () {
             Route::get('/alumnos', [AlumnoApiController::class, 'index']);
             Route::get('/alumnos/{alumno}', [AlumnoApiController::class, 'show']);
         });
+        Route::middleware('permiso:alumnos.gestionar')->group(function () {
+            Route::post('/alumnos', [AlumnoApiController::class, 'store']);
+            Route::put('/alumnos/{alumno}', [AlumnoApiController::class, 'update']);
+            Route::post('/alumnos/{alumno}/apoderados', [AlumnoApiController::class, 'agregarApoderado']);
+            Route::delete('/alumnos/{alumno}/apoderados/{apoderado}', [AlumnoApiController::class, 'quitarApoderado']);
+            Route::post('/apoderados/{apoderado}/acceso', [AlumnoApiController::class, 'crearAcceso']);
+        });
         Route::get('/alumnos/{alumno}/estado-cuenta', [PagoApiController::class, 'estadoCuenta'])
             ->middleware('permiso:pagos.ver,alumnos.ver');
 
