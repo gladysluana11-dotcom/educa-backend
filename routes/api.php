@@ -26,6 +26,10 @@ Route::prefix('v1')->group(function () {
     Route::post('/login', [AuthApiController::class, 'login'])->middleware('throttle:10,1');
     Route::get('/publico/colegio', [PublicoApiController::class, 'colegio']);
     Route::get('/publico/comunicados', [PublicoApiController::class, 'comunicados']);
+    Route::get('/publico/comunicados/{comunicado}', [PublicoApiController::class, 'comunicado']);
+    Route::get('/publico/niveles', [PublicoApiController::class, 'niveles']);
+    Route::post('/publico/admision', [PublicoApiController::class, 'enviarAdmision'])->middleware('throttle:5,1');
+    Route::post('/publico/contacto', [PublicoApiController::class, 'enviarContacto'])->middleware('throttle:5,1');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthApiController::class, 'logout']);

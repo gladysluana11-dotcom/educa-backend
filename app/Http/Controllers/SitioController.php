@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MensajeContactoRequest;
+use App\Http\Requests\SolicitudAdmisionRequest;
 use App\Models\Comunicado;
-use App\Models\MensajeContacto;
 use App\Models\Nivel;
-use App\Models\SolicitudAdmision;
-use Illuminate\Http\Request;
+use App\Services\PublicoService;
 
 /**
  * Página web pública del colegio (M13). CU-23. RF-WEB-01..03, RF-COM-03.
@@ -51,21 +51,9 @@ class SitioController extends Controller
         return view('sitio.admision', ['niveles' => Nivel::with('grados')->orderBy('orden')->get()]);
     }
 
-    public function enviarAdmision(Request $request)
+    public function enviarAdmision(SolicitudAdmisionRequest $request, PublicoService $publico)
     {
-        $d = $request->validate([
-            'apoderado_nombre' => ['required', 'max:120'],
-            'apoderado_dni' => ['required', 'digits:8'],
-            'telefono' => ['required', 'max:15'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'alumno_nombre' => ['required', 'max:120'],
-            'alumno_fecha_nacimiento' => ['required', 'date', 'before:today'],
-            'nivel_id' => ['required', 'exists:niveles,id'],
-            'grado_interes' => ['required', 'max:40'],
-            'acepta' => ['accepted'],
-        ], ['acepta.accepted' => 'Debe autorizar el tratamiento de sus datos personales (Ley N.º 29733).']);
-        unset($d['acepta']);
-        SolicitudAdmision::create($d + ['estado' => 'nueva']);
+        $publico->enviarAdmision($request->validated());
 
         return back()->with('ok', 'Su solicitud fue enviada. La secretaría del colegio se comunicará con usted.');
     }
@@ -75,16 +63,9 @@ class SitioController extends Controller
         return view('sitio.contacto');
     }
 
-    public function enviarContacto(Request $request)
+    public function enviarContacto(MensajeContactoRequest $request, PublicoService $publico)
     {
-        $d = $request->validate([
-            'nombre' => ['required', 'max:120'],
-            'email' => ['required', 'email', 'max:150'],
-            'telefono' => ['nullable', 'max:15'],
-            'asunto' => ['required', 'max:150'],
-            'mensaje' => ['required', 'min:10', 'max:3000'],
-        ]);
-        MensajeContacto::create($d + ['leido' => false]);
+        $publico->enviarContacto($request->validated());
 
         return back()->with('ok', 'Gracias por escribirnos. Le responderemos a la brevedad.');
     }
