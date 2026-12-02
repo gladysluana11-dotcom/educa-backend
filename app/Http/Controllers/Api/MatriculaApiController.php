@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Concerns\RespondeJson;
 use App\Http\Controllers\Controller;
 use App\Models\AnioEscolar;
 use App\Models\Matricula;
+use App\Models\Seccion;
 use App\Services\MatriculaService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -15,9 +16,7 @@ class MatriculaApiController extends Controller
 {
     use RespondeJson;
 
-    public function __construct(private MatriculaService $servicio)
-    {
-    }
+    public function __construct(private MatriculaService $servicio) {}
 
     public static function fila(Matricula $m): array
     {
@@ -46,10 +45,31 @@ class MatriculaApiController extends Controller
 
     public function show(Matricula $matricula)
     {
-        $matricula->load('alumno', 'seccion.grado.nivel', 'anioEscolar', 'cuotas');
+        $matricula->load('alumno.apoderados', 'seccion.grado.nivel', 'anioEscolar', 'cuotas');
+        $otrasSecciones = Seccion::with('grado.nivel')
+            ->where('grado_id', $matricula->seccion->grado_id)
+            ->where('anio_escolar_id', $matricula->anio_escolar_id)
+            ->where('id', '!=', $matricula->seccion_id)
+            ->orderBy('nombre')
+            ->get()
+            ->map(fn ($seccion) => [
+                'id' => $seccion->id,
+                'nombre' => $seccion->nombre_completo,
+                'vacantes' => $seccion->vacantesDisponibles(),
+            ])->values();
 
         return $this->ok(self::fila($matricula) + [
             'anio' => $matricula->anioEscolar->anio,
+            'anio_escolar_id' => $matricula->anio_escolar_id,
+            'turno' => $matricula->seccion->turno,
+            'fecha_nacimiento' => $matricula->alumno->fecha_nacimiento?->toDateString(),
+            'apoderados' => $matricula->alumno->apoderados->map(fn ($apoderado) => [
+                'nombre' => $apoderado->nombre_completo,
+                'parentesco' => $apoderado->pivot->parentesco,
+                'telefono' => $apoderado->telefono,
+            ])->values(),
+            'observacion' => $matricula->observacion,
+            'secciones_disponibles' => $otrasSecciones,
             'cuotas' => $matricula->cuotas->map(fn ($c) => PagoApiController::cuota($c))->values(),
         ]);
     }
