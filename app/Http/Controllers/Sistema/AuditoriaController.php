@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Sistema;
 
 use App\Http\Controllers\Controller;
-use App\Models\Auditoria;
+use App\Services\AuditoriaService;
 use Illuminate\Http\Request;
 
 /**
@@ -11,17 +11,12 @@ use Illuminate\Http\Request;
  */
 class AuditoriaController extends Controller
 {
+    public function __construct(private AuditoriaService $auditoria) {}
+
     public function index(Request $request)
     {
-        $registros = Auditoria::with('usuario')
-            ->when($request->filled('modulo'), fn ($q) => $q->where('modulo', $request->modulo))
-            ->when($request->filled('desde'), fn ($q) => $q->whereDate('created_at', '>=', $request->desde))
-            ->when($request->filled('hasta'), fn ($q) => $q->whereDate('created_at', '<=', $request->hasta))
-            ->orderByDesc('id')
-            ->paginate(25)
-            ->withQueryString();
-
-        $modulos = Auditoria::select('modulo')->distinct()->orderBy('modulo')->pluck('modulo');
+        $registros = $this->auditoria->buscar($request);
+        $modulos = $this->auditoria->modulos();
 
         return view('sistema.auditoria.index', compact('registros', 'modulos'));
     }

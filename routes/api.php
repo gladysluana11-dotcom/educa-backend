@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\PagoApiController;
 use App\Http\Controllers\Api\PensionApiController;
 use App\Http\Controllers\Api\PublicoApiController;
 use App\Http\Controllers\Api\ReporteApiController;
+use App\Http\Controllers\Api\SeguridadApiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,6 +38,17 @@ Route::prefix('v1')->group(function () {
         Route::get('/me', [AuthApiController::class, 'me']);
         Route::get('/comunicados', [ComunicadoApiController::class, 'index']);
         Route::get('/catalogos', [CatalogoApiController::class, 'index']);
+
+        Route::middleware('permiso:usuarios.gestionar')->group(function () {
+            Route::get('/usuarios', [SeguridadApiController::class, 'index']);
+            Route::post('/usuarios', [SeguridadApiController::class, 'store']);
+            Route::put('/usuarios/{usuario}', [SeguridadApiController::class, 'update']);
+            Route::get('/roles', [SeguridadApiController::class, 'roles']);
+        });
+        Route::middleware('permiso:auditoria.ver')->group(function () {
+            Route::get('/auditoria', [SeguridadApiController::class, 'auditoria']);
+            Route::get('/auditoria/modulos', [SeguridadApiController::class, 'modulosAuditoria']);
+        });
 
         // Configuración académica e institucional
         Route::middleware('permiso:configuracion.gestionar')->prefix('configuracion')->controller(ConfiguracionApiController::class)->group(function () {
