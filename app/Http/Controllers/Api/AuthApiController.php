@@ -55,6 +55,7 @@ class AuthApiController extends Controller
             'email' => $u->email,
             'rol' => $u->rol->nombre,
             'permisos' => $u->permisosClaves(),
+            'ultimo_acceso' => $u->ultimo_acceso?->format('d/m/Y H:i'),
             'docente_id' => $u->docente?->id,
             'apoderado_id' => $u->apoderado?->id,
         ];

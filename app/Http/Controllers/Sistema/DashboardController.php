@@ -4,12 +4,10 @@ namespace App\Http\Controllers\Sistema;
 
 use App\Http\Controllers\Controller;
 use App\Models\AsistenciaDocente;
-use App\Models\Auditoria;
 use App\Models\Comunicado;
 use App\Services\IndicadoresService;
+use App\Services\PerfilService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 
 /**
  * CU-02 Consultar dashboard (RF-REP-01) y CU-03 Cambiar contraseña (RF-SEG-05).
@@ -34,17 +32,9 @@ class DashboardController extends Controller
         return view('sistema.perfil', ['usuario' => $request->user()]);
     }
 
-    public function cambiarPassword(Request $request)
+    public function cambiarPassword(Request $request, PerfilService $perfil)
     {
-        $request->validate([
-            'password_actual' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
-        ]);
-
-        $usuario = $request->user();
-        $usuario->password = $request->input('password');
-        $usuario->save();
-        Auditoria::registrar('cambiar_password', 'seguridad', $usuario);
+        $perfil->cambiarPassword($request);
 
         return back()->with('ok', 'La contraseña se actualizó correctamente.');
     }

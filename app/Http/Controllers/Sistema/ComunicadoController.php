@@ -3,21 +3,20 @@
 namespace App\Http\Controllers\Sistema;
 
 use App\Http\Controllers\Controller;
-use App\Models\Auditoria;
 use App\Models\Comunicado;
+use App\Services\ComunicadoService;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
  * CU-19 Publicar comunicados. RF-COM-01.
  */
 class ComunicadoController extends Controller
 {
+    public function __construct(private ComunicadoService $comunicados) {}
+
     public function index()
     {
-        return view('sistema.comunicados.index', [
-            'comunicados' => Comunicado::with('autor')->orderByDesc('id')->paginate(15),
-        ]);
+        return view('sistema.comunicados.index', ['comunicados' => $this->comunicados->listar()]);
     }
 
     public function create()
@@ -27,12 +26,7 @@ class ComunicadoController extends Controller
 
     public function store(Request $request)
     {
-        $d = $this->validar($request);
-        $c = Comunicado::create($d + [
-            'user_id' => $request->user()->id,
-            'fecha_publicacion' => $d['publicado'] ? now() : null,
-        ]);
-        Auditoria::registrar('crear', 'comunicados', $c, $c->titulo);
+        $this->comunicados->crear($request);
 
         return redirect()->route('sistema.comunicados.index')->with('ok', 'Comunicado guardado.');
     }
@@ -44,33 +38,15 @@ class ComunicadoController extends Controller
 
     public function update(Request $request, Comunicado $comunicado)
     {
-        $d = $this->validar($request);
-        if ($d['publicado'] && ! $comunicado->fecha_publicacion) {
-            $d['fecha_publicacion'] = now();
-        }
-        $comunicado->update($d);
-        Auditoria::registrar('actualizar', 'comunicados', $comunicado, $comunicado->titulo);
+        $this->comunicados->actualizar($request, $comunicado);
 
         return redirect()->route('sistema.comunicados.index')->with('ok', 'Comunicado actualizado.');
     }
 
     public function destroy(Comunicado $comunicado)
     {
-        Auditoria::registrar('eliminar', 'comunicados', $comunicado, $comunicado->titulo);
-        $comunicado->delete();
+        $this->comunicados->eliminar($comunicado);
 
         return back()->with('ok', 'Comunicado eliminado.');
-    }
-
-    private function validar(Request $request): array
-    {
-        $d = $request->validate([
-            'titulo' => ['required', 'max:150'],
-            'contenido' => ['required', 'max:10000'],
-            'dirigido_a' => ['required', Rule::in(Comunicado::DESTINOS)],
-        ]);
-        $d['publicado'] = $request->boolean('publicado');
-
-        return $d;
     }
 }

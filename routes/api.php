@@ -2,18 +2,23 @@
 
 use App\Http\Controllers\Api\AlumnoApiController;
 use App\Http\Controllers\Api\ApoderadoApiController;
+use App\Http\Controllers\Api\AsistenciaApiController;
 use App\Http\Controllers\Api\AuthApiController;
+use App\Http\Controllers\Api\AvanceApiController;
 use App\Http\Controllers\Api\CatalogoApiController;
 use App\Http\Controllers\Api\ComunicadoApiController;
+use App\Http\Controllers\Api\ComunicadoGestionApiController;
 use App\Http\Controllers\Api\ConfiguracionApiController;
 use App\Http\Controllers\Api\DashboardApiController;
 use App\Http\Controllers\Api\DocenteApiController;
 use App\Http\Controllers\Api\MatriculaApiController;
 use App\Http\Controllers\Api\PagoApiController;
 use App\Http\Controllers\Api\PensionApiController;
+use App\Http\Controllers\Api\PerfilApiController;
 use App\Http\Controllers\Api\PublicoApiController;
 use App\Http\Controllers\Api\ReporteApiController;
 use App\Http\Controllers\Api\SeguridadApiController;
+use App\Http\Controllers\Api\WebGestionApiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -36,8 +41,42 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthApiController::class, 'logout']);
         Route::get('/me', [AuthApiController::class, 'me']);
+        Route::put('/perfil/password', [PerfilApiController::class, 'cambiarPassword']);
         Route::get('/comunicados', [ComunicadoApiController::class, 'index']);
         Route::get('/catalogos', [CatalogoApiController::class, 'index']);
+
+        Route::middleware('permiso:comunicados.gestionar')->group(function () {
+            Route::get('/comunicados/gestion', [ComunicadoGestionApiController::class, 'index']);
+            Route::post('/comunicados', [ComunicadoGestionApiController::class, 'store']);
+            Route::put('/comunicados/{comunicado}', [ComunicadoGestionApiController::class, 'update']);
+            Route::delete('/comunicados/{comunicado}', [ComunicadoGestionApiController::class, 'destroy']);
+        });
+        Route::middleware('permiso:web.gestionar')->prefix('web')->group(function () {
+            Route::get('/mensajes', [WebGestionApiController::class, 'mensajes']);
+            Route::post('/mensajes/{mensaje}/leido', [WebGestionApiController::class, 'marcarLeido']);
+            Route::get('/admisiones', [WebGestionApiController::class, 'admisiones']);
+            Route::put('/admisiones/{solicitud}', [WebGestionApiController::class, 'actualizarAdmision']);
+        });
+        Route::get('/asistencia/alumnos', [AsistenciaApiController::class, 'alumnos'])
+            ->middleware('permiso:asistencia.ver,asistencia.registrar');
+        Route::post('/asistencia/alumnos', [AsistenciaApiController::class, 'guardarAlumnos'])
+            ->middleware('permiso:asistencia.registrar');
+        Route::get('/asistencia/docentes', [AsistenciaApiController::class, 'docentes'])
+            ->middleware('permiso:asistencia.docentes');
+        Route::post('/asistencia/docentes', [AsistenciaApiController::class, 'guardarDocente'])
+            ->middleware('permiso:asistencia.docentes');
+        Route::get('/asistencia/mi-asistencia', [AsistenciaApiController::class, 'miAsistencia'])
+            ->middleware('permiso:asistencia.marcar');
+        Route::post('/asistencia/marcar', [AsistenciaApiController::class, 'marcar'])
+            ->middleware('permiso:asistencia.marcar');
+        Route::middleware('permiso:avance.ver,avance.registrar')->group(function () {
+            Route::get('/avances', [AvanceApiController::class, 'index']);
+            Route::get('/avances/{asignacion}', [AvanceApiController::class, 'show']);
+        });
+        Route::middleware('permiso:avance.registrar')->group(function () {
+            Route::post('/avances/{asignacion}/unidades', [AvanceApiController::class, 'guardarUnidad']);
+            Route::post('/unidades/{unidad}/avances', [AvanceApiController::class, 'registrarAvance']);
+        });
 
         Route::middleware('permiso:usuarios.gestionar')->group(function () {
             Route::get('/usuarios', [SeguridadApiController::class, 'index']);

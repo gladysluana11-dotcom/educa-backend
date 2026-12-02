@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Sistema;
 use App\Http\Controllers\Controller;
 use App\Models\AsistenciaAlumno;
 use App\Models\AsistenciaDocente;
-use App\Models\Auditoria;
 use App\Models\Docente;
 use App\Models\Seccion;
 use App\Services\AcademicoService;
@@ -18,9 +17,7 @@ use Illuminate\Validation\Rule;
  */
 class AsistenciaController extends Controller
 {
-    public function __construct(private AcademicoService $servicio)
-    {
-    }
+    public function __construct(private AcademicoService $servicio) {}
 
     public function alumnos(Request $request)
     {
@@ -79,11 +76,7 @@ class AsistenciaController extends Controller
             'estado' => ['required', Rule::in(AsistenciaDocente::ESTADOS)],
             'observacion' => ['nullable', 'max:200'],
         ]);
-        $registro = AsistenciaDocente::updateOrCreate(
-            ['docente_id' => $d['docente_id'], 'fecha' => $d['fecha']],
-            ['estado' => $d['estado'], 'observacion' => $d['observacion'] ?? null, 'origen' => 'web']
-        );
-        Auditoria::registrar('asistencia_docente', 'asistencia_docentes', $registro, "{$d['fecha']}: {$d['estado']}");
+        $this->servicio->registrarAsistenciaDocenteManual($d);
 
         return back()->with('ok', 'Asistencia del docente actualizada.');
     }

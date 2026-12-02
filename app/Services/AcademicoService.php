@@ -142,6 +142,22 @@ class AcademicoService
         return $registro->fresh();
     }
 
+    public function registrarAsistenciaDocenteManual(array $datos): AsistenciaDocente
+    {
+        $registro = AsistenciaDocente::updateOrCreate(
+            ['docente_id' => $datos['docente_id'], 'fecha' => $datos['fecha']],
+            ['estado' => $datos['estado'], 'observacion' => $datos['observacion'] ?? null, 'origen' => 'web']
+        );
+        Auditoria::registrar('asistencia_docente', 'asistencia_docentes', $registro, "{$datos['fecha']}: {$datos['estado']}");
+
+        return $registro;
+    }
+
+    public function guardarUnidad(Asignacion $asignacion, array $datos): UnidadDidactica
+    {
+        return $asignacion->unidades()->create($datos + ['porcentaje_avance' => 0, 'estado' => 'pendiente']);
+    }
+
     /** RF-AVA-02 / RN-13 / RN-14: registra el avance de una unidad didáctica. */
     public function registrarAvance(UnidadDidactica $unidad, array $datos, User $usuario): AvanceUnidad
     {

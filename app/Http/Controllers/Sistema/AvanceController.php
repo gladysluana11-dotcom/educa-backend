@@ -37,7 +37,7 @@ class AvanceController extends Controller
         return view('sistema.avances.show', compact('asignacion'));
     }
 
-    public function guardarUnidad(Request $request, Asignacion $asignacion)
+    public function guardarUnidad(Request $request, Asignacion $asignacion, AcademicoService $servicio)
     {
         $this->autorizar($request, $asignacion);
         $d = $request->validate([
@@ -46,7 +46,7 @@ class AvanceController extends Controller
             'fecha_inicio' => ['required', 'date'],
             'fecha_fin' => ['required', 'date', 'after_or_equal:fecha_inicio'],
         ]);
-        $asignacion->unidades()->create($d + ['porcentaje_avance' => 0, 'estado' => 'pendiente']);
+        $servicio->guardarUnidad($asignacion, $d);
 
         return back()->with('ok', 'Unidad didáctica registrada.');
     }
