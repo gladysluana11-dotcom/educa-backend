@@ -12,7 +12,7 @@ class Pago extends Model
 
     protected $fillable = [
         'numero_recibo', 'alumno_id', 'user_id', 'fecha', 'monto_total', 'medio', 'numero_operacion',
-        'observacion', 'estado', 'motivo_anulacion', 'anulado_por', 'anulado_en',
+        'observacion', 'estado', 'motivo_anulacion', 'anulado_por', 'anulado_en', 'comprobante_url',
     ];
 
     protected function casts(): array

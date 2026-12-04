@@ -13,7 +13,7 @@ class Matricula extends Model
 
     protected $fillable = [
         'codigo', 'alumno_id', 'anio_escolar_id', 'seccion_id', 'user_id',
-        'fecha', 'tipo', 'estado', 'observacion',
+        'fecha', 'tipo', 'estado', 'observacion', 'documento_url',
     ];
 
     protected function casts(): array

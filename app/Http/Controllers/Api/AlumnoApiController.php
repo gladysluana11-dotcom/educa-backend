@@ -62,6 +62,7 @@ class AlumnoApiController extends Controller
             'sexo' => $alumno->sexo,
             'direccion' => $alumno->direccion,
             'telefono' => $alumno->telefono,
+            'foto_url' => $alumno->foto_url,
             'estado' => $alumno->estado,
             'matricula_actual' => $matriculaActual ? [
                 'id' => $matriculaActual->id,
@@ -106,7 +107,7 @@ class AlumnoApiController extends Controller
     {
         $alumno = $servicio->actualizar($alumno, $request->validated());
 
-        return $this->ok(['id' => $alumno->id, 'estado' => $alumno->estado], 'Datos del alumno actualizados.');
+        return $this->ok(['id' => $alumno->id, 'estado' => $alumno->estado, 'foto_url' => $alumno->foto_url], 'Datos del alumno actualizados.');
     }
 
     public function agregarApoderado(VincularApoderadoRequest $request, Alumno $alumno, AlumnoService $servicio)
@@ -143,6 +144,7 @@ class AlumnoApiController extends Controller
             'nombres' => $alumno->nombres,
             'apellidos' => $alumno->apellidos,
             'estado' => $alumno->estado,
+            'foto_url' => $alumno->foto_url,
             'seccion' => $matricula?->seccion?->nombre_completo,
             'matricula_estado' => $matricula?->estado,
         ];

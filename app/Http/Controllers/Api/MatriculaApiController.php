@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AnioEscolar;
 use App\Models\Matricula;
 use App\Models\Seccion;
+use App\Rules\CloudinarySecureUrl;
 use App\Services\MatriculaService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -22,7 +23,7 @@ class MatriculaApiController extends Controller
     {
         return [
             'id' => $m->id, 'codigo' => $m->codigo, 'fecha' => $m->fecha->toDateString(), 'tipo' => $m->tipo,
-            'estado' => $m->estado, 'observacion' => $m->observacion,
+            'estado' => $m->estado, 'observacion' => $m->observacion, 'documento_url' => $m->documento_url,
             'alumno' => ['id' => $m->alumno->id, 'codigo' => $m->alumno->codigo, 'dni' => $m->alumno->dni, 'nombre' => $m->alumno->nombre_completo],
             'seccion' => ['id' => $m->seccion->id, 'nombre' => $m->seccion->nombre_completo],
         ];
@@ -82,6 +83,7 @@ class MatriculaApiController extends Controller
             'fecha' => ['required', 'date'],
             'tipo' => ['required', Rule::in(['nueva', 'ratificacion', 'traslado'])],
             'observacion' => ['nullable', 'max:255'],
+            'documento_url' => ['nullable', 'string', 'max:2048', new CloudinarySecureUrl],
             'confirmar_ahora' => ['nullable', 'boolean'],
         ]);
 

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Alumno;
+use App\Rules\CloudinarySecureUrl;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,6 +27,7 @@ class UpdateAlumnoRequest extends FormRequest
             'sexo' => ['required', Rule::in(['M', 'F'])],
             'direccion' => ['nullable', 'max:200'],
             'telefono' => ['nullable', 'max:15'],
+            'foto_url' => ['nullable', 'string', 'max:2048', new CloudinarySecureUrl],
             'estado' => ['required', Rule::in(['activo', 'retirado', 'egresado', 'inactivo'])],
         ];
     }

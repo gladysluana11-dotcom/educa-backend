@@ -10,7 +10,7 @@ class Alumno extends Model
 
     protected $fillable = [
         'codigo', 'dni', 'nombres', 'apellidos', 'fecha_nacimiento',
-        'sexo', 'direccion', 'telefono', 'estado',
+        'sexo', 'direccion', 'telefono', 'estado', 'foto_url',
     ];
 
     protected function casts(): array

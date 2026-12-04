@@ -54,6 +54,7 @@ class MatriculaService
                 'tipo' => $datos['tipo'] ?? 'nueva',
                 'estado' => 'pre_matricula',
                 'observacion' => $datos['observacion'] ?? null,
+                'documento_url' => $datos['documento_url'] ?? null,
             ]);
             $matricula->codigo = sprintf('M%d-%05d', $seccion->anioEscolar->anio, $matricula->id);
             $matricula->save();

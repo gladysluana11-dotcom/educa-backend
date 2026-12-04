@@ -26,7 +26,7 @@ class AlumnoService
 
         return DB::transaction(function () use ($datos, $apoderadoDatos) {
             $alumno = Alumno::create(collect($datos)->only([
-                'dni', 'nombres', 'apellidos', 'fecha_nacimiento', 'sexo', 'direccion', 'telefono',
+                'dni', 'nombres', 'apellidos', 'fecha_nacimiento', 'sexo', 'direccion', 'telefono', 'foto_url',
             ])->all() + ['estado' => 'activo']);
             $alumno->codigo = sprintf('A%d%05d', now()->year, $alumno->id);
             $alumno->save();

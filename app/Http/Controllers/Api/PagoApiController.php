@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Alumno;
 use App\Models\Cuota;
 use App\Models\Pago;
+use App\Rules\CloudinarySecureUrl;
 use App\Services\PagoService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,9 +17,7 @@ class PagoApiController extends Controller
 {
     use RespondeJson;
 
-    public function __construct(private PagoService $servicio)
-    {
-    }
+    public function __construct(private PagoService $servicio) {}
 
     public static function cuota(Cuota $c): array
     {
@@ -36,6 +35,7 @@ class PagoApiController extends Controller
             'alumno' => ['id' => $p->alumno->id, 'nombre' => $p->alumno->nombre_completo],
             'medio' => $p->medio, 'numero_operacion' => $p->numero_operacion,
             'monto_total' => (float) $p->monto_total, 'estado' => $p->estado,
+            'comprobante_url' => $p->comprobante_url,
             'registrado_por' => $p->usuario?->name,
         ];
     }
@@ -74,6 +74,7 @@ class PagoApiController extends Controller
             'alumno_id' => ['required', 'exists:alumnos,id'],
             'fecha' => ['required', 'date', 'before_or_equal:today'],
             'medio' => ['required', Rule::in(Pago::MEDIOS)],
+            'comprobante_url' => ['nullable', 'string', 'max:2048', 'required_if:medio,yape,transferencia,deposito', new CloudinarySecureUrl],
             'numero_operacion' => ['nullable', 'max:50'],
             'observacion' => ['nullable', 'max:255'],
             'aplicaciones' => ['required', 'array'],

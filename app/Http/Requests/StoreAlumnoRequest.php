@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\CloudinarySecureUrl;
 use App\Services\AlumnoService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,6 +24,7 @@ class StoreAlumnoRequest extends FormRequest
             'sexo' => ['required', Rule::in(['M', 'F'])],
             'direccion' => ['nullable', 'max:200'],
             'telefono' => ['nullable', 'max:15'],
+            'foto_url' => ['nullable', 'string', 'max:2048', new CloudinarySecureUrl],
             'apo_dni' => ['required', 'digits:8'],
             'apo_nombres' => ['required', 'max:80'],
             'apo_apellidos' => ['required', 'max:80'],

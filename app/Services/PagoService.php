@@ -64,6 +64,7 @@ class PagoService
                 'medio' => $datos['medio'],
                 'numero_operacion' => $datos['numero_operacion'] ?? null,
                 'observacion' => $datos['observacion'] ?? null,
+                'comprobante_url' => $datos['comprobante_url'] ?? null,
                 'estado' => 'registrado',
             ]);
             $pago->numero_recibo = sprintf('R%06d', $pago->id);
